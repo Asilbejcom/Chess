@@ -5,13 +5,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o chess.zip
+      - run: |
+          unzip -o chess.zip
+          sed -i 's/Process sf =/java.lang.Process sf =/' app/src/main/java/uz/isokov/chess/OverlayService.java
       - name: Stockfish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download sf_17.1 -R official-stockfish/Stockfish -p 'stockfish-android-armv8.tar'
-          mkdir sf app/src/main/jniLibs app/src/main/jniLibs/arm64-v8a
+          mkdir -p sf app/src/main/jniLibs/arm64-v8a
           tar -xf stockfish-android-armv8.tar -C sf
           BIN=$(find sf -type f -name 'stockfish-android*' | head -n1)
           cp "$BIN" app/src/main/jniLibs/arm64-v8a/libstockfish.so
